@@ -29,8 +29,10 @@
 // On Linux,   dxcapi.h is supplied by the Vulkan SDK ($VULKAN_SDK/include/dxc/dxcapi.h).
 #ifdef _WIN32
     #include <dxcapi.h>
-#elif __linux__
+#elif defined(__linux__) && !defined(__ANDROID__)
     #include <dxc/dxcapi.h>
+#elif defined(__ANDROID__)
+    using WCHAR = char16_t;
 #endif
 
 #include "ShaderBase.h"
@@ -252,7 +254,7 @@ namespace umbra
 #ifdef _WIN32
     template<typename T>
     using DxcComPtr = Microsoft::WRL::ComPtr<T>;
-#else
+#elif !defined(__ANDROID__)
     template<typename T>
     using DxcComPtr = CComPtr<T>;
 #endif
@@ -260,8 +262,10 @@ namespace umbra
     // DXC COM objects reused across compilation invocations.
     struct DXCInstance
     {
+#ifndef __ANDROID__
         DxcComPtr<IDxcCompiler3> compiler;
         DxcComPtr<IDxcUtils> utils;
+#endif
     };
 
     // Per-shader compilation description.
